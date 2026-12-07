@@ -2,8 +2,11 @@ package org.shopwise.com.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -13,6 +16,10 @@ import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
 
     private ResponseEntity<ApiErrorResponse> buildResponse(
             HttpStatus status,
@@ -53,6 +60,9 @@ public class GlobalExceptionHandler {
             ProductServiceException ex,
             HttpServletRequest request) {
 
+        log.error("Product Service communication failed. Path: {}",
+                request.getRequestURI(), ex);
+
         return buildResponse(
                 HttpStatus.BAD_GATEWAY,
                 ex.getMessage(),
@@ -79,6 +89,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleGeneralException(
             Exception ex,
             HttpServletRequest request) {
+
+        log.error("Unexpected exception occurred in Order Service. Path: {}",
+                request.getRequestURI(), ex);
 
         return buildResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR,

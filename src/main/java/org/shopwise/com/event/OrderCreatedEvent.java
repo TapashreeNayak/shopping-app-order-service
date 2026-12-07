@@ -1,6 +1,6 @@
 package org.shopwise.com.event;
 
-import org.springframework.stereotype.Component;
+
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

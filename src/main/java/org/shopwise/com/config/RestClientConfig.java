@@ -15,8 +15,7 @@ public class RestClientConfig {
     }
 
     @Bean
-    public RestClient productRestClient(
-            @LoadBalanced RestClient.Builder builder) {
+    public RestClient productRestClient( @LoadBalanced RestClient.Builder builder) {
 
         return builder.build();
     }

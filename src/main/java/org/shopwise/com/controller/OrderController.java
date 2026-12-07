@@ -4,24 +4,37 @@ import jakarta.validation.Valid;
 import org.shopwise.com.dto.CreateOrderRequest;
 import org.shopwise.com.dto.OrderResponse;
 import org.shopwise.com.service.OrderService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
 
-
-
+    private static final Logger log = LoggerFactory.getLogger(OrderController.class);
     private final OrderService orderService;
-
     public OrderController(OrderService orderService) {
         this.orderService = orderService;
     }
 
+    @Value("${server.port}")
+    private String serverPort;
+
+    @GetMapping("/test/instance")
+    public Map<String, String> getInstance() {
+        return Map.of(
+                "service", "order-service",
+                "instancePort", serverPort,
+                "status", "UP"
+        );
+    }
     @PostMapping
     public ResponseEntity<OrderResponse> createOrder(
             @Valid @RequestBody CreateOrderRequest request) {
@@ -43,7 +56,7 @@ public class OrderController {
 
     @GetMapping
     public ResponseEntity<List<OrderResponse>> getAllOrders() {
-
+        log.info("getAllOrders invoked...");
         return ResponseEntity.ok(
                 orderService.getAllOrders());
     }

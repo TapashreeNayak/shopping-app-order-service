@@ -22,17 +22,27 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.OracleDialect
         format_sql: true
+  # Keycloak JWT validation
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/shopwise
   flyway:
     enabled: false
     locations: classpath:db/migration
     baseline-on-migrate: true
-  Kafka:
+
+  kafka:
     bootstrap-servers: localhost:9092
+
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
     consumer:
       group-id: order-service-group
+      auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
       properties:
@@ -41,19 +51,52 @@ spring:
         spring.json.value.default.type: org.shopwise.com.event.InventoryResponseEvent
         spring.json.use.type.headers: false
 
+    template:
+      observation-enabled: true
+
+    listener:
+      observation-enabled: true
+
 management:
   endpoints:
     web:
       exposure:
         include: health,info,metrics
+
   endpoint:
     health:
       probes:
         enabled: true
+
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      otlp:
+        enabled: true
+
+  opentelemetry:
+    resource-attributes:
+      service:
+        name: order-service
+      service.namespace: shopwise
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+         # enabled: false
+
+  otlp:
+    metrics:
+      export:
+        enabled: false
+
 logging:
   level:
     com.product: INFO
     org.hibernate.SQL: INFO
+  pattern:
+    correlation: "[${spring.application.name:application},%X{traceId:-},%X{spanId:-}] "
 
 
 eureka:
