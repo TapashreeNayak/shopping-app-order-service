@@ -6,9 +6,9 @@ spring:
      name: order-service
 
   datasource:
-    url: jdbc:oracle:thin:@localhost:1521/XEPDB1
-    username: SHOPPING_APP
-    password: shop123
+    url: jdbc:oracle:thin:@localhost:1521/{DB_NAME}
+    username: {DB_USer}
+    password: {DB_PWD}
     driver-class-name: oracle.jdbc.OracleDriver
     hikari:
       maximum-pool-size: 10
